@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Regiões Geográficas do Brasil — IBGE 2017</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+:root{--bg:#0a0e1a;--panel:#111827;--border:#1e2d45;--c1:#00e5ff;--c2:#ff6b35;--text:#e2e8f0;--muted:#64748b;--ok:#22c55e}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--text);font-family:'Syne',sans-serif;height:100vh;display:flex;flex-direction:column;overflow:hidden}
+#hd{display:flex;align-items:center;justify-content:space-between;padding:10px 18px;background:var(--panel);border-bottom:1px solid var(--border);flex-shrink:0}
+#hd h1{font-size:.95rem;font-weight:800;letter-spacing:-.02em;color:var(--c1);text-transform:uppercase}
+#hd .sub{font-family:'IBM Plex Mono',monospace;font-size:.6rem;color:var(--muted);margin-top:2px}
+.badge{font-family:'IBM Plex Mono',monospace;font-size:.58rem;padding:3px 8px;border-radius:3px;border:1px solid var(--c1);color:var(--c1);background:rgba(0,229,255,.05);text-transform:uppercase}
+#ctrl{display:flex;gap:8px;padding:8px 18px;background:var(--panel);border-bottom:1px solid var(--border);flex-shrink:0;align-items:center;flex-wrap:wrap}
+.cl{font-family:'IBM Plex Mono',monospace;font-size:.6rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.tb{font-family:'IBM Plex Mono',monospace;font-size:.68rem;padding:5px 13px;border-radius:4px;border:1px solid var(--border);background:transparent;color:var(--muted);cursor:pointer;transition:all .2s;text-transform:uppercase}
+.tb.oi{border-color:var(--c1);color:var(--c1);background:rgba(0,229,255,.08);box-shadow:0 0 10px rgba(0,229,255,.15)}
+.tb.on{border-color:var(--c2);color:var(--c2);background:rgba(255,107,53,.08);box-shadow:0 0 10px rgba(255,107,53,.15)}
+.tb:hover:not(.oi):not(.on){border-color:var(--text);color:var(--text)}
+.dv{width:1px;height:22px;background:var(--border);margin:0 4px}
+#sb{background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:4px;color:var(--text);font-family:'IBM Plex Mono',monospace;font-size:.68rem;padding:5px 11px;outline:none;width:190px;transition:border-color .2s}
+#sb:focus{border-color:var(--c1)}#sb::placeholder{color:var(--muted)}
+#main{display:flex;flex:1;overflow:hidden}
+#side{width:255px;background:var(--panel);border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0;overflow:hidden}
+#shd{padding:10px 14px;border-bottom:1px solid var(--border);font-family:'IBM Plex Mono',monospace;font-size:.6rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+#info{padding:13px;flex:1;overflow-y:auto}
+#info::-webkit-scrollbar{width:3px}#info::-webkit-scrollbar-thumb{background:var(--border)}
+.ph{color:var(--muted);font-family:'IBM Plex Mono',monospace;font-size:.65rem;line-height:1.7}
+.ph .arr{color:var(--c1);display:block;margin-bottom:6px}
+.rc{animation:fi .25s ease}
+@keyframes fi{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+.rt{font-family:'IBM Plex Mono',monospace;font-size:.58rem;text-transform:uppercase;letter-spacing:.1em;padding:3px 7px;border-radius:3px;display:inline-block;margin-bottom:9px}
+.rt.im{background:rgba(0,229,255,.1);color:var(--c1);border:1px solid rgba(0,229,255,.3)}
+.rt.in{background:rgba(255,107,53,.1);color:var(--c2);border:1px solid rgba(255,107,53,.3)}
+.rn{font-size:1.05rem;font-weight:700;line-height:1.3;margin-bottom:11px;color:#fff}
+.dr{display:flex;justify-content:space-between;align-items:baseline;padding:6px 0;border-bottom:1px solid var(--border)}
+.dr:last-child{border-bottom:none}
+.dk{font-family:'IBM Plex Mono',monospace;font-size:.58rem;color:var(--muted);text-transform:uppercase}
+.dv2{font-family:'IBM Plex Mono',monospace;font-size:.68rem;color:var(--text);text-align:right;max-width:145px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dv2.ac{color:var(--c1)}
+#leg{padding:11px 14px;border-top:1px solid var(--border)}
+.lt{font-family:'IBM Plex Mono',monospace;font-size:.58rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:7px}
+.li{display:flex;align-items:center;gap:8px;margin-bottom:5px;font-family:'IBM Plex Mono',monospace;font-size:.63rem;color:var(--muted)}
+.ll{width:22px;height:3px;border-radius:2px;flex-shrink:0}
+#mw{flex:1;position:relative;overflow:hidden}
+#map{width:100%;height:100%}
+#ld{position:absolute;inset:0;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:9999;gap:10px}
+.lt2{font-family:'IBM Plex Mono',monospace;font-size:.72rem;color:var(--c1);letter-spacing:.1em;text-transform:uppercase}
+.lb{width:300px;height:6px;background:var(--border);border-radius:3px;overflow:hidden}
+.lf{height:100%;background:var(--c1);border-radius:3px;width:0%;transition:width .2s}
+#lsub{font-family:'IBM Plex Mono',monospace;font-size:.6rem;color:var(--muted);min-height:1.2em;max-width:320px;text-align:center}
+#lpct{font-family:'IBM Plex Mono',monospace;font-size:1.4rem;font-weight:700;color:var(--c1)}
+#stbar{display:flex;align-items:center;gap:14px;padding:5px 18px;background:var(--panel);border-top:1px solid var(--border);flex-shrink:0}
+.st{font-family:'IBM Plex Mono',monospace;font-size:.58rem;color:var(--muted);display:flex;align-items:center;gap:5px}
+.sv{color:var(--text);font-weight:500}
+.dot{width:5px;height:5px;border-radius:50%}
+.leaflet-container{background:#0d1525!important}
+.leaflet-control-zoom a{background:var(--panel)!important;color:var(--text)!important;border-color:var(--border)!important}
+.leaflet-control-zoom a:hover{background:var(--border)!important}
+.leaflet-control-attribution{background:rgba(10,14,26,.8)!important;color:var(--muted)!important;font-size:.52rem!important}
+.leaflet-control-attribution a{color:var(--c1)!important}
+.tt{background:var(--panel)!important;border:1px solid var(--border)!important;border-radius:4px!important;color:var(--text)!important;font-family:'IBM Plex Mono',monospace!important;font-size:.68rem!important;padding:4px 9px!important;box-shadow:0 4px 12px rgba(0,0,0,.5)!important;white-space:nowrap}
+.tt::before{display:none!important}
+</style>
+</head>
+<body>
+<div id="hd">
+  <div><h1>Regiões Geográficas do Brasil</h1><div class="sub">Divisão Regional · IBGE 2017</div></div>
+  <span class="badge">IBGE · 2017</span>
+</div>
+<div id="ctrl">
+  <span class="cl">Camadas</span>
+  <button class="tb oi" id="bi" onclick="tog('i')">⬡ Imediatas</button>
+  <button class="tb on" id="bn" onclick="tog('n')">⬡ Intermediárias</button>
+  <div class="dv"></div>
+  <span class="cl">Buscar</span>
+  <input type="text" id="sb" placeholder="Nome da região..." oninput="doSearch(this.value)">
+  <div class="dv"></div>
+  <button class="tb" onclick="doReset()" style="margin-left:auto">⟲ Reset</button>
+</div>
+<div id="main">
+  <div id="side">
+    <div id="shd">Informações da Região</div>
+    <div id="info"><div class="ph"><span class="arr">↗</span>Clique em uma região para ver detalhes.</div></div>
+    <div id="leg">
+      <div class="lt">Legenda</div>
+      <div class="li"><div class="ll" style="background:var(--c1)"></div><span id="li">Regiões Imediatas</span></div>
+      <div class="li"><div class="ll" style="background:var(--c2);height:4px"></div><span id="ln">Regiões Intermediárias</span></div>
+    </div>
+  </div>
+  <div id="mw">
+    <div id="ld">
+      <div class="lt2">Carregando dados IBGE</div>
+      <div id="lpct">0%</div>
+      <div class="lb"><div class="lf" id="lf"></div></div>
+      <div id="lsub">Iniciando...</div>
+    </div>
+    <div id="map"></div>
+  </div>
+</div>
+<div id="stbar">
+  <div class="st"><div class="dot" id="sdot" style="background:var(--c1)"></div><span id="stxt">Carregando...</span></div>
+  <div class="st"><div class="dot" style="background:var(--c1)"></div>Imediatas: <span class="sv" id="ci">—</span></div>
+  <div class="st"><div class="dot" style="background:var(--c2)"></div>Intermediárias: <span class="sv" id="cn">—</span></div>
+  <div class="st" style="margin-left:auto">Fonte: <span class="sv">IBGE · servicodados.ibge.gov.br</span></div>
+</div>
+<script>
+const map = L.map('map',{center:[-15.5,-52],zoom:4});
+L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_nolabels/{z}/{x}/{y}{r}.png',{
+  attribution:'© OpenStreetMap © CARTO',subdomains:'abcd',maxZoom:19
+}).addTo(map);
+
+let LI=null, LN=null, showI=true, showN=true, sel=null;
+let nomI={}, nomN={};
+
+const UFS={11:'RO',12:'AC',13:'AM',14:'RR',15:'PA',16:'AP',17:'TO',21:'MA',22:'PI',23:'CE',24:'RN',25:'PB',26:'PE',27:'AL',28:'SE',29:'BA',31:'MG',32:'ES',33:'RJ',35:'SP',41:'PR',42:'SC',43:'RS',50:'MS',51:'MT',52:'GO',53:'DF'};
+
+const stI  = ()=>({color:'#00e5ff',weight:.7,opacity:.6,fillColor:'#00e5ff',fillOpacity:.04});
+const stN  = ()=>({color:'#ff6b35',weight:2,opacity:.85,fillOpacity:0,dashArray:'5 3'});
+const stS  = t=>({color:t==='i'?'#00e5ff':'#ff6b35',weight:t==='i'?2.5:3.5,opacity:1,fillOpacity:.18,fillColor:t==='i'?'#00e5ff':'#ff6b35'});
+
+function setP(pct,msg){
+  document.getElementById('lf').style.width=pct+'%';
+  document.getElementById('lpct').textContent=Math.round(pct)+'%';
+  document.getElementById('lsub').textContent=msg;
+}
+
+async function getJ(url){
+  const r=await fetch(url);
+  if(!r.ok) throw new Error('HTTP '+r.status);
+  return r.json();
+}
+
+// Merge múltiplos GeoJSONs em um FeatureCollection
+function merge(geoArr){
+  return {type:'FeatureCollection',features:geoArr.flatMap(g=>g.features||[])};
+}
+
+async function init(){
+  try{
+    // 1. Buscar lista de regiões (IDs + nomes)
+    setP(2,'Buscando lista de regiões...');
+    const [locI, locN] = await Promise.all([
+      getJ('https://servicodados.ibge.gov.br/api/v1/localidades/regioes-imediatas'),
+      getJ('https://servicodados.ibge.gov.br/api/v1/localidades/regioes-intermediarias'),
+    ]);
+
+    locI.forEach(r=>{ nomI[String(r.id)]=r.nome; });
+    locN.forEach(r=>{ nomN[String(r.id)]=r.nome; });
+
+    const idsI = locI.map(r=>r.id);
+    const idsN = locN.map(r=>r.id);
+    setP(5, `${idsI.length} regiões imediatas · ${idsN.length} intermediárias`);
+
+    // 2. Buscar geometrias das INTERMEDIÁRIAS (133 regiões — menos requisições primeiro)
+    setP(6,'Baixando geometrias das intermediárias...');
+    const geoNArr = [];
+    const BATCH = 8; // paralelo em lotes
+    for(let i=0; i<idsN.length; i+=BATCH){
+      const batch = idsN.slice(i,i+BATCH);
+      const results = await Promise.all(
+        batch.map(id => getJ(`https://servicodados.ibge.gov.br/api/v3/malhas/regioes-intermediarias/${id}?formato=application/vnd.geo+json`).catch(()=>null))
+      );
+      results.forEach((g,j)=>{
+        if(g && g.features){
+          const id=String(batch[j]);
+          g.features.forEach(f=>{ f.properties={codarea:id,_nm:nomN[id]}; });
+          geoNArr.push(...g.features);
+        }
+      });
+      setP(6+((i+BATCH)/idsN.length)*30, `Intermediárias: ${Math.min(i+BATCH,idsN.length)}/${idsN.length}`);
+    }
+
+    // 3. Buscar geometrias das IMEDIATAS (509 regiões)
+    setP(36,'Baixando geometrias das imediatas...');
+    const geoIArr = [];
+    for(let i=0; i<idsI.length; i+=BATCH){
+      const batch = idsI.slice(i,i+BATCH);
+      const results = await Promise.all(
+        batch.map(id => getJ(`https://servicodados.ibge.gov.br/api/v3/malhas/regioes-imediatas/${id}?formato=application/vnd.geo+json`).catch(()=>null))
+      );
+      results.forEach((g,j)=>{
+        if(g && g.features){
+          const id=String(batch[j]);
+          g.features.forEach(f=>{ f.properties={codarea:id,_nm:nomI[id]}; });
+          geoIArr.push(...g.features);
+        }
+      });
+      setP(36+((i+BATCH)/idsI.length)*54, `Imediatas: ${Math.min(i+BATCH,idsI.length)}/${idsI.length}`);
+    }
+
+    setP(92,'Renderizando camadas...');
+
+    // 4. Camada Intermediárias
+    LN = L.geoJSON({type:'FeatureCollection',features:geoNArr},{
+      style: stN,
+      onEachFeature(feat,lyr){
+        const nm = feat.properties?._nm||'';
+        if(nm) lyr.bindTooltip(nm, {sticky:true, className:'tt', direction:'top', offset:[0,-4]});
+        lyr.on({
+          mouseover: e=>{if(e.target!==sel) e.target.setStyle({opacity:1,weight:3});},
+          mouseout:  e=>{if(e.target!==sel) LN.resetStyle(e.target);},
+          click:     e=>doClick(e,feat,'n'),
+        });
+      }
+    }).addTo(map);
+
+    // 5. Camada Imediatas (por cima)
+    LI = L.geoJSON({type:'FeatureCollection',features:geoIArr},{
+      style: stI,
+      onEachFeature(feat,lyr){
+        const nm = feat.properties?._nm||'';
+        if(nm) lyr.bindTooltip(nm, {sticky:true, className:'tt', direction:'top', offset:[0,-4]});
+        lyr.on({
+          mouseover: e=>{if(e.target!==sel) e.target.setStyle({fillOpacity:.14,weight:1.5});},
+          mouseout:  e=>{if(e.target!==sel) LI.resetStyle(e.target);},
+          click:     e=>doClick(e,feat,'i'),
+        });
+      }
+    }).addTo(map);
+
+    setP(100,'Concluído!');
+    document.getElementById('ci').textContent=geoIArr.length;
+    document.getElementById('cn').textContent=geoNArr.length;
+    document.getElementById('li').textContent=`Regiões Imediatas (${geoIArr.length})`;
+    document.getElementById('ln').textContent=`Regiões Intermediárias (${geoNArr.length})`;
+    document.getElementById('stxt').textContent='Dados carregados ✓';
+    document.getElementById('sdot').style.background='var(--ok)';
+    document.getElementById('sdot').style.boxShadow='0 0 4px var(--ok)';
+    setTimeout(()=>{ document.getElementById('ld').style.display='none'; },500);
+
+  }catch(err){
+    console.error(err);
+    document.getElementById('lsub').textContent='⚠ Erro: '+err.message;
+    document.getElementById('lpct').textContent='!';
+    document.getElementById('lpct').style.color='#ef4444';
+    document.getElementById('sdot').style.background='#ef4444';
+    document.getElementById('stxt').textContent='Erro ao carregar';
+  }
+}
+
+function doClick(e,feat,tipo){
+  L.DomEvent.stopPropagation(e);
+  clearSel();
+  e.target._tipo=tipo;
+  e.target.setStyle(stS(tipo));
+  sel=e.target;
+  map.fitBounds(e.target.getBounds(),{padding:[40,40],maxZoom:10,animate:true});
+  showPanel(feat,tipo);
+}
+
+function clearSel(){
+  if(!sel) return;
+  (sel._tipo==='i'?LI:LN).resetStyle(sel);
+  sel=null;
+}
+
+function showPanel(feat,tipo){
+  const p=feat.properties||{};
+  const cod=String(p.codarea||'—');
+  const nome=p._nm||'—';
+  const uf=UFS[parseInt(cod.substring(0,2))]||'—';
+  let extra='';
+  if(tipo==='i'&&cod!=='—'){
+    const nomeN=nomN[cod.substring(0,4)];
+    if(nomeN) extra=`<div class="dr"><span class="dk">Intermediária</span><span class="dv2">${nomeN}</span></div>`;
+  }
+  document.getElementById('info').innerHTML=`
+    <div class="rc">
+      <span class="rt ${tipo==='i'?'im':'in'}">${tipo==='i'?'Região Imediata':'Região Intermediária'}</span>
+      <div class="rn">${nome}</div>
+      <div class="dr"><span class="dk">Código IBGE</span><span class="dv2 ac">${cod}</span></div>
+      <div class="dr"><span class="dk">Estado</span><span class="dv2">${uf}</span></div>
+      ${extra}
+    </div>`;
+}
+
+function tog(t){
+  const btn=document.getElementById('b'+t);
+  const lyr=t==='i'?LI:LN;
+  const on=t==='i'?showI:showN;
+  if(on){if(lyr)map.removeLayer(lyr);btn.className='tb';if(t==='i')showI=false;else showN=false;}
+  else{if(lyr)map.addLayer(lyr);btn.className='tb o'+t;if(t==='i')showI=true;else showN=true;}
+}
+
+function doReset(){
+  map.flyTo([-15.5,-52],4,{duration:.7});
+  clearSel();
+  document.getElementById('info').innerHTML='<div class="ph"><span class="arr">↗</span>Clique em uma região para ver detalhes.</div>';
+}
+
+function doSearch(q){
+  if(!q||q.length<2) return;
+  const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  const qn=norm(q);
+  const tryL=(lyr,t)=>{
+    if(!lyr) return false;
+    let found=false;
+    lyr.eachLayer(l=>{
+      if(found) return;
+      const nm=norm(l.feature?.properties?._nm||'');
+      if(nm.includes(qn)){
+        found=true; clearSel();
+        l._tipo=t; l.setStyle(stS(t)); sel=l;
+        map.fitBounds(l.getBounds(),{padding:[40,40],maxZoom:10,animate:true});
+        showPanel(l.feature,t);
+      }
+    });
+    return found;
+  };
+  if(!tryL(LI,'i')) tryL(LN,'n');
+}
+
+init();
+</script>
+</body>
+</html>
